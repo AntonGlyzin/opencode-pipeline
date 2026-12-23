@@ -1,0 +1,91 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Правила разрешений OpenCode V1.
+  // Порядок важен: проверяется последнее совпавшее правило.
+  //
+  // Это предохранитель процесса, а не песочница ОС: правила по тексту команд
+  // можно обойти алиасом или скриптом. Не запускайте агентов с --auto на
+  // непроверенном проекте.
+  "permission": {
+    "bash": {
+      "*": "ask",
+
+      // Безопасные команды для навигации по репозиторию.
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git show*": "allow",
+      "git branch*": "allow",
+
+      // Целевые проверки разрешены без отдельного подтверждения.
+      "python -m pytest*": "allow",
+      "python -m unittest*": "allow",
+      "python -m ruff*": "allow",
+      "python -m pylint*": "allow",
+      "python -m flake8*": "allow",
+
+      // Разрушительные операции и публикация — запрет по умолчанию.
+      // Исключение для git push задано только у release-engineer.
+      "git push*": "deny",
+      "git reset --hard*": "deny",
+      "git clean*": "deny",
+      "rm *": "deny",
+      "Remove-Item *": "deny",
+      "del *": "deny"
+    },
+
+    "read": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.env.example": "allow",
+      "*.pem": "deny",
+      "*.key": "deny",
+      "*.pfx": "deny",
+      "*.p12": "deny",
+      // Локальные файлы миграций могут содержать URL с паролем.
+      "**/alembic.ini": "ask"
+    },
+
+    "edit": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.pem": "deny",
+      "*.key": "deny",
+      "**/build/**": "deny",
+      "**/dist/**": "deny",
+      "**/__pycache__/**": "deny",
+      "**/*.pyc": "deny"
+    },
+
+    "external_directory": {
+      "*": "ask"
+    }
+  },
+
+  // Долгие сессии: рядом со сводкой сохраняется больше точных деталей.
+  "compaction": {
+    "auto": true,
+    "keep": { "tokens": 20000 },
+    "buffer": "15%"
+  },
+
+  // Шум сборки, кешей, логов и временных артефактов не будит watcher.
+  "watcher": {
+    "ignore": [
+      "**/build/**",
+      "**/dist/**",
+      "**/__pycache__/**",
+      "**/*.pyc",
+      "**/logs/**",
+      "**/dumps/**",
+      "**/TestResults/**",
+      "**/.pytest_cache/**",
+      "**/*.backup",
+      "**/*.bak",
+      "**/.context/**"
+    ]
+  }
+}

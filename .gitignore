@@ -1,0 +1,34 @@
+# Временное состояние пайплайна
+.context/
+
+# Секреты и локальные конфиги
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+alembic.ini
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Сборка и покрытие
+build/
+dist/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Логи и бэкапы
+*.log
+*.bak
+*.backup
+logs/
